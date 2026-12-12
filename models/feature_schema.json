@@ -1,0 +1,42 @@
+{
+  "feature_order": [
+    "CGPA",
+    "Internships",
+    "Projects",
+    "Workshops/Certifications",
+    "AptitudeTestScore",
+    "SoftSkillsRating",
+    "ExtracurricularActivities",
+    "PlacementTraining",
+    "SSC_Marks",
+    "HSC_Marks"
+  ],
+  "numeric_features": [
+    "CGPA",
+    "Internships",
+    "Projects",
+    "Workshops/Certifications",
+    "AptitudeTestScore",
+    "SoftSkillsRating",
+    "SSC_Marks",
+    "HSC_Marks"
+  ],
+  "categorical_features": [
+    "ExtracurricularActivities",
+    "PlacementTraining"
+  ],
+  "categorical_values": {
+    "ExtracurricularActivities": [
+      "No",
+      "Yes"
+    ],
+    "PlacementTraining": [
+      "No",
+      "Yes"
+    ]
+  },
+  "target_mapping": {
+    "NotPlaced": 0,
+    "Placed": 1
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "selected_model": "LogisticRegression",
+  "selection_criterion": "0.6 * validation_roc_auc + 0.4 * validation_f1",
+  "validation_metrics": {
+    "LogisticRegression": {
+      "accuracy": 0.7922,
+      "precision": 0.7288,
+      "recall": 0.8037,
+      "f1_score": 0.7644,
+      "roc_auc": 0.8759,
+      "confusion_matrix": [
+        [
+          580,
+          160
+        ],
+        [
+          105,
+          430
+        ]
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 0.8467153284671532,
+          "recall": 0.7837837837837838,
+          "f1-score": 0.8140350877192982,
+          "support": 740.0
+        },
+        "1": {
+          "precision": 0.7288135593220338,
+          "recall": 0.8037383177570093,
+          "f1-score": 0.7644444444444445,
+          "support": 535.0
+        },
+        "accuracy": 0.792156862745098,
+        "macro avg": {
+          "precision": 0.7877644438945935,
+          "recall": 0.7937610507703965,
+          "f1-score": 0.7892397660818713,
+          "support": 1275.0
+        },
+        "weighted avg": {
+          "precision": 0.7972428214141031,
+          "recall": 0.792156862745098,
+          "f1-score": 0.7932264648549477,
+          "support": 1275.0
+        }
+      }
+    },
+    "RandomForest": {
+      "accuracy": 0.7953,
+      "precision": 0.7455,
+      "recall": 0.7776,
+      "f1_score": 0.7612,
+      "roc_auc": 0.8681,
+      "confusion_matrix": [
+        [
+          598,
+          142
+        ],
+        [
+          119,
+          416
+        ]
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 0.8340306834030683,
+          "recall": 0.8081081081081081,
+          "f1-score": 0.8208647906657516,
+          "support": 740.0
+        },
+        "1": {
+          "precision": 0.7455197132616488,
+          "recall": 0.7775700934579439,
+          "f1-score": 0.7612076852698993,
+          "support": 535.0
+        },
+        "accuracy": 0.7952941176470588,
+        "macro avg": {
+          "precision": 0.7897751983323585,
+          "recall": 0.792839100783026,
+          "f1-score": 0.7910362379678255,
+          "support": 1275.0
+        },
+        "weighted avg": {
+          "precision": 0.7968907861280413,
+          "recall": 0.7952941176470588,
+          "f1-score": 0.7958322013427862,
+          "support": 1275.0
+        }
+      }
+    },
+    "XGBoost": {
+      "accuracy": 0.7851,
+      "precision": 0.7277,
+      "recall": 0.7794,
+      "f1_score": 0.7527,
+      "roc_auc": 0.8629,
+      "confusion_matrix": [
+        [
+          584,
+          156
+        ],
+        [
+          118,
+          417
+        ]
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 0.8319088319088319,
+          "recall": 0.7891891891891892,
+          "f1-score": 0.8099861303744799,
+          "support": 740.0
+        },
+        "1": {
+          "precision": 0.7277486910994765,
+          "recall": 0.7794392523364486,
+          "f1-score": 0.7527075812274369,
+          "support": 535.0
+        },
+        "accuracy": 0.7850980392156863,
+        "macro avg": {
+          "precision": 0.7798287615041541,
+          "recall": 0.7843142207628189,
+          "f1-score": 0.7813468558009584,
+          "support": 1275.0
+        },
+        "weighted avg": {
+          "precision": 0.7882024198829455,
+          "recall": 0.7850980392156863,
+          "f1-score": 0.7859516019088579,
+          "support": 1275.0
+        }
+      }
+    }
+  },
+  "test_metrics": {
+    "LogisticRegression": {
+      "accuracy": 0.784,
+      "precision": 0.7167,
+      "recall": 0.8032,
+      "f1_score": 0.7575,
+      "roc_auc": 0.8683,
+      "confusion_matrix": [
+        [
+          670,
+          200
+        ],
+        [
+          124,
+          506
+        ]
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 0.8438287153652393,
+          "recall": 0.7701149425287356,
+          "f1-score": 0.8052884615384616,
+          "support": 870.0
+        },
+        "1": {
+          "precision": 0.71671388101983,
+          "recall": 0.8031746031746032,
+          "f1-score": 0.7574850299401198,
+          "support": 630.0
+        },
+        "accuracy": 0.784,
+        "macro avg": {
+          "precision": 0.7802712981925346,
+          "recall": 0.7866447728516694,
+          "f1-score": 0.7813867457392907,
+          "support": 1500.0
+        },
+        "weighted avg": {
+          "precision": 0.7904404849401675,
+          "recall": 0.784,
+          "f1-score": 0.785211020267158,
+          "support": 1500.0
+        }
+      }
+    },
+    "RandomForest": {
+      "accuracy": 0.7807,
+      "precision": 0.7284,
+      "recall": 0.7619,
+      "f1_score": 0.7448,
+      "roc_auc": 0.8615,
+      "confusion_matrix": [
+        [
+          691,
+          179
+        ],
+        [
+          150,
+          480
+        ]
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 0.821640903686088,
+          "recall": 0.7942528735632184,
+          "f1-score": 0.8077147866744594,
+          "support": 870.0
+        },
+        "1": {
+          "precision": 0.7283763277693475,
+          "recall": 0.7619047619047619,
+          "f1-score": 0.7447633824670287,
+          "support": 630.0
+        },
+        "accuracy": 0.7806666666666666,
+        "macro avg": {
+          "precision": 0.7750086157277177,
+          "recall": 0.7780788177339901,
+          "f1-score": 0.7762390845707441,
+          "support": 1500.0
+        },
+        "weighted avg": {
+          "precision": 0.782469781801057,
+          "recall": 0.7806666666666666,
+          "f1-score": 0.7812751969073385,
+          "support": 1500.0
+        }
+      }
+    },
+    "XGBoost": {
+      "accuracy": 0.776,
+      "precision": 0.729,
+      "recall": 0.7429,
+      "f1_score": 0.7358,
+      "roc_auc": 0.862,
+      "confusion_matrix": [
+        [
+          696,
+          174
+        ],
+        [
+          162,
+          468
+        ]
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 0.8111888111888111,
+          "recall": 0.8,
+          "f1-score": 0.8055555555555556,
+          "support": 870.0
+        },
+        "1": {
+          "precision": 0.7289719626168224,
+          "recall": 0.7428571428571429,
+          "f1-score": 0.7358490566037735,
+          "support": 630.0
+        },
+        "accuracy": 0.776,
+        "macro avg": {
+          "precision": 0.7700803869028168,
+          "recall": 0.7714285714285715,
+          "f1-score": 0.7707023060796645,
+          "support": 1500.0
+        },
+        "weighted avg": {
+          "precision": 0.7766577347885759,
+          "recall": 0.776,
+          "f1-score": 0.7762788259958071,
+          "support": 1500.0
+        }
+      }
+    }
+  },
+  "explainability": {
+    "method": "LinearExplainer",
+    "global_importance": [
+      {
+        "feature": "AptitudeTestScore",
+        "importance": 0.48566
+      },
+      {
+        "feature": "ExtracurricularActivities_Yes",
+        "importance": 0.36379
+      },
+      {
+        "feature": "PlacementTraining_Yes",
+        "importance": 0.34199
+      },
+      {
+        "feature": "SSC_Marks",
+        "importance": 0.2453
+      },
+      {
+        "feature": "HSC_Marks",
+        "importance": 0.24207
+      },
+      {
+        "feature": "Projects",
+        "importance": 0.21776
+      },
+      {
+        "feature": "SoftSkillsRating",
+        "importance": 0.21547
+      },
+      {
+        "feature": "CGPA",
+        "importance": 0.1935
+      },
+      {
+        "feature": "Workshops/Certifications",
+        "importance": 0.08486
+      },
+      {
+        "feature": "Internships",
+        "importance": 0.01934
+      }
+    ]
+  },
+  "plots": {
+    "roc_curve": "C:\\Users\\NTC\\Documents\\antigravity\\resilient-davinci\\campusiq\\models\\roc_curve.png",
+    "pr_curve": "C:\\Users\\NTC\\Documents\\antigravity\\resilient-davinci\\campusiq\\models\\pr_curve.png"
+  }
+}
