@@ -13,16 +13,20 @@
 
 ---
 
-## Live Application & Streamlit Links
+## Public Demo
 
-| Access Scope | Link | Notes |
-|---|---|---|
-| **Streamlit Web App (Localhost)** | **http://127.0.0.1:8501** | Active when running locally on your machine |
-| **Streamlit Web App (Same Wi-Fi / LAN)** | **http://192.168.1.15:8501** | Viewable by phones/laptops on the same LAN (`--server.address 0.0.0.0`) |
-| **FastAPI Interactive API Docs (Swagger)** | **http://127.0.0.1:8000/docs** | Live REST endpoints, RBAC auth & component health |
-| **Public Internet Sharing (Optional)** | Deploy via [Streamlit Community Cloud](https://share.streamlit.io/) or `cloudflared` | Requires a publicly reachable `API_BASE_URL` (FastAPI + MySQL) or tunnel |
+**Public ML demo deployment:** being prepared.
 
-> **Important for External Viewers:** `127.0.0.1:8501` and `192.168.1.15:8501` are local/LAN addresses on the host laptop. To share a live link over the public internet during a demo, expose port `8501` with a secure tunnel (for example, `cloudflared tunnel --url http://127.0.0.1:8501`) while the local FastAPI + MySQL + Ollama stack is running, or deploy the FastAPI backend and point Streamlit's `API_BASE_URL` to it.
+The standalone Streamlit demo is in [public_demo/app.py](public_demo/app.py), with its lightweight dependencies in [public_demo/requirements.txt](public_demo/requirements.txt). It demonstrates placement classification using the committed trained model and displays held-out test metrics. It does not expose the institutional database, student records, authenticated API, search engine, or agentic assistant.
+
+To publish it on [Streamlit Community Cloud](https://share.streamlit.io/), create a new app from this repository:
+- Repository: `VydLabs/CampusIQ-AI-Placement-Analytics`
+- Branch: `main`
+- Main file path: `public_demo/app.py`
+
+The hosted URL will be added here after deployment and a public-access check. Until then, the demo is not yet live.
+
+> **Prediction disclaimer:** outputs are estimates based on a historical public recruitment dataset, not guarantees of an individual's placement outcome. Do not enter personal identifiers or confidential student data.
 
 ---
 
