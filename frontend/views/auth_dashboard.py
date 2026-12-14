@@ -12,47 +12,183 @@ from frontend.api_client import ApiClientError, CampusIQClient
 from frontend.theme import apply_plotly_theme, render_kpi_card, render_page_header
 
 
+
 def page_login(client: CampusIQClient) -> None:
     render_page_header(
         "CampusIQ – AI Placement Analytics",
-        "Sign in with your institutional account to access placement operations, ML predictions, hybrid search, and AI agents.",
+        "Create an account or sign in to access CampusIQ placement analytics and AI tools.",
         badge="Secure Portal",
     )
 
     col1, col2 = st.columns([1.2, 1])
+
     with col1:
         with st.container(border=True):
-            st.subheader("Account Sign In")
-            with st.form("login_form"):
-                email = st.text_input("Institutional Email", placeholder="name@campus.edu")
-                password = st.text_input("Password", type="password")
-                api_url = st.text_input("FastAPI Backend URL", value=client.base_url)
-                submitted = st.form_submit_button("Sign In", type="primary", use_container_width=True)
+            mode = st.radio(
+                "Account",
+                ["Sign In", "Create Account"],
+                horizontal=True,
+                key="auth_mode",
+            )
 
-            if submitted:
-                st.session_state["api_base_url"] = api_url.strip().rstrip("/")
-                try:
-                    auth_client = CampusIQClient(base_url=st.session_state["api_base_url"], token=None)
-                    res = auth_client.login(email=email.strip(), password=password)
-                    st.session_state["auth_token"] = res["access_token"]
-                    st.session_state["current_user"] = res["user"]
-                    st.success(f"Welcome, {res['user']['full_name']} ({res['user']['role_name']})")
-                    st.rerun()
-                except ApiClientError as exc:
-                    st.error(f"Sign-in failed ({exc.status_code}): {exc.detail}")
+            if mode == "Sign In":
+                st.subheader("Account Sign In")
+
+                with st.form("login_form"):
+                    email = st.text_input(
+                        "Email Address",
+                        placeholder="you@example.com",
+                    )
+                    password = st.text_input(
+                        "Password",
+                        type="password",
+                    )
+                    api_url = st.text_input(
+                        "FastAPI Backend URL",
+                        value=client.base_url,
+                    )
+                    submitted = st.form_submit_button(
+                        "Sign In",
+                        type="primary",
+                        use_container_width=True,
+                    )
+
+                if submitted:
+                    if not email.strip() or not password:
+                        st.error("Please enter your email and password.")
+                    elif not api_url.strip():
+                        st.error("Please enter the backend URL.")
+                    else:
+                        st.session_state["api_base_url"] = (
+                            api_url.strip().rstrip("/")
+                        )
+                        try:
+                            auth_client = CampusIQClient(
+                                base_url=st.session_state["api_base_url"],
+                                token=None,
+                            )
+                            res = auth_client.login(
+                                email=email.strip(),
+                                password=password,
+                            )
+                            st.session_state["auth_token"] = res["access_token"]
+                            st.session_state["current_user"] = res["user"]
+                            st.success(
+                                f"Welcome, {res['user']['full_name']}!"
+                            )
+                            st.rerun()
+                        except ApiClientError as exc:
+                            st.error(
+                                f"Sign-in failed ({exc.status_code}): {exc.detail}"
+                            )
+
+            else:
+                st.subheader("Create Your Student Account")
+
+                with st.form("register_form"):
+                    full_name = st.text_input(
+                        "Full Name",
+                        placeholder="Enter your full name",
+                    )
+                    email = st.text_input(
+                        "Email Address",
+                        placeholder="you@example.com",
+                    )
+                    password = st.text_input(
+                        "Create Password",
+                        type="password",
+                        help="Minimum 8 characters.",
+                    )
+                    confirm_password = st.text_input(
+                        "Confirm Password",
+                        type="password",
+                    )
+                    api_url = st.text_input(
+                        "FastAPI Backend URL",
+                        value=client.base_url,
+                    )
+
+                    submitted = st.form_submit_button(
+                        "Create Account",
+                        type="primary",
+                        use_container_width=True,
+                    )
+
+                if submitted:
+                    if not full_name.strip() or not email.strip():
+                        st.error("Please fill in your name and email.")
+                    elif len(full_name.strip()) < 2:
+                        st.error("Name must contain at least 2 characters.")
+                    elif len(password) < 8:
+                        st.error("Password must contain at least 8 characters.")
+                    elif password != confirm_password:
+                        st.error("Passwords do not match.")
+                    elif not api_url.strip():
+                        st.error("Please enter the backend URL.")
+                    else:
+                        st.session_state["api_base_url"] = (
+                            api_url.strip().rstrip("/")
+                        )
+
+                        auth_client = CampusIQClient(
+                            base_url=st.session_state["api_base_url"],
+                            token=None,
+                        )
+
+                        try:
+                            auth_client.register(
+                                full_name=full_name.strip(),
+                                email=email.strip(),
+                                password=password,
+                            )
+
+                            st.success(
+                                "Account created successfully! Signing you in..."
+                            )
+
+                            res = auth_client.login(
+                                email=email.strip(),
+                                password=password,
+                            )
+                            st.session_state["auth_token"] = res["access_token"]
+                            st.session_state["current_user"] = res["user"]
+                            st.rerun()
+
+                        except ApiClientError as exc:
+                            st.error(
+                                f"Registration/sign-in failed "
+                                f"({exc.status_code}): {exc.detail}"
+                            )
 
     with col2:
         with st.container(border=True):
             st.subheader("Live System Readiness")
+
             try:
                 health = client.health()
-                st.info(f"API Status: **{health['status'].upper()}** ({health['environment']})")
+                st.info(
+                    f"API Status: **{health['status'].upper()}** "
+                    f"({health['environment']})"
+                )
+
                 for comp in health.get("components", []):
                     icon = "✅" if comp["healthy"] else "⚠️"
                     detail = comp.get("detail") or ""
-                    st.markdown(f"{icon} **{comp['name']}**: `{comp['status']}` — `{detail}`" if detail else f"{icon} **{comp['name']}**: `{comp['status']}`")
+
+                    if detail:
+                        st.markdown(
+                            f"{icon} **{comp['name']}**: "
+                            f"`{comp['status']}` — `{detail}`"
+                        )
+                    else:
+                        st.markdown(
+                            f"{icon} **{comp['name']}**: "
+                            f"`{comp['status']}`"
+                        )
+
             except ApiClientError as exc:
                 st.warning(f"Backend unreachable: {exc.detail}")
+
 
 
 def _render_analytics_filters(client: CampusIQClient, key_prefix: str) -> dict[str, Any]:

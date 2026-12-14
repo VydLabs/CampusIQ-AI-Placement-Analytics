@@ -125,7 +125,59 @@ def get_student_or_404(db: Session, student_id: int) -> Student:
     if student is None:
         raise NotFoundError(f"Student id={student_id} not found.")
     return student
+def link_student_account(
+    db: Session,
+    student_id: int,
+    user_id: int,
+    actor_id: int,
+) -> StudentRead:
+    """Link a verified Student account to an existing student profile."""
 
+    student = get_student_or_404(db, student_id)
+
+    user = (
+        db.query(User)
+        .options(joinedload(User.role))
+        .filter(User.id == user_id)
+        .first()
+    )
+
+    if user is None:
+        raise NotFoundError(f"User id={user_id} not found.")
+
+    if user.role is None or user.role.name != "Student":
+        raise ConflictError("Only Student accounts can be linked to student profiles.")
+
+    if student.user_id is not None:
+        raise ConflictError("This student profile is already linked to an account.")
+
+    if user.student_profile is not None:
+        raise ConflictError("This user account is already linked to another student profile.")
+
+    if student.email.strip().lower() != user.email.strip().lower():
+        raise ConflictError("The student profile email and account email do not match.")
+
+    student.user_id = user.id
+
+    record_audit_log(
+        db,
+        user_id=actor_id,
+        action="STUDENT_ACCOUNT_LINKED",
+        resource_type="student",
+        resource_id=student.id,
+        details={"linked_user_id": user.id},
+    )
+
+    db.commit()
+
+    student = (
+        db.query(Student)
+        .options(joinedload(Student.branch))
+        .filter(Student.id == student.id)
+        .one()
+    )
+
+    return to_student_read(student)
 
 def list_students(
     db: Session,

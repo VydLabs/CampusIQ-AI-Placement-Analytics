@@ -25,6 +25,7 @@ from backend.schemas.student import (
     StudentSkillAssign,
     StudentSkillRead,
     StudentUpdate,
+    StudentAccountLinkRequest,
 )
 from backend.services.student_service import (
     add_academic_record,
@@ -47,6 +48,7 @@ from backend.services.student_service import (
     list_students,
     to_student_read,
     update_student,
+    link_student_account,
 )
 from database.models import RoleName, User
 from database.session import get_db
@@ -91,16 +93,32 @@ def api_list_skills(
 
 
 # --- Students ---
+@router.post("/students/{student_id}/link-account", response_model=StudentRead)
+def api_link_student_account(
+    student_id: int,
+    payload: StudentAccountLinkRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(
+        require_roles(RoleName.ADMIN, RoleName.PLACEMENT_OFFICER)
+    ),
+) -> StudentRead:
+    return link_student_account(
+        db,
+        student_id=student_id,
+        user_id=payload.user_id,
+        actor_id=current_user.id,
+    )
+
+
 @router.post("/students", response_model=StudentRead, status_code=status.HTTP_201_CREATED)
 def api_create_student(
     payload: StudentCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(RoleName.ADMIN, RoleName.PLACEMENT_OFFICER)),
+    current_user: User = Depends(
+        require_roles(RoleName.ADMIN, RoleName.PLACEMENT_OFFICER)
+    ),
 ) -> StudentRead:
     return create_student(db, payload, actor_id=current_user.id)
-
-
-@router.get("/students", response_model=PaginatedResponse[StudentRead])
 def api_list_students(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),

@@ -269,16 +269,28 @@ def train_and_evaluate(
         pipe.fit(X_train, y_train)
         trained_pipelines[model_name] = pipe
         val_metrics[model_name] = evaluate_classifier(pipe, X_val, y_val)
-        test_metrics[model_name] = evaluate_classifier(pipe, X_test, y_test)
-
     # Select best model using validation ROC-AUC & F1-score (not accuracy alone)
     def _selection_score(metrics: dict[str, Any]) -> float:
         return 0.6 * float(metrics["roc_auc"]) + 0.4 * float(metrics["f1_score"])
 
-    best_name = max(val_metrics.keys(), key=lambda m: _selection_score(val_metrics[m]))
+    best_name = max(
+        val_metrics.keys(),
+        key=lambda m: _selection_score(val_metrics[m]),
+    )
     best_pipeline = trained_pipelines[best_name]
 
-    roc_path, pr_path = _plot_curves(trained_pipelines, X_test, y_test, out)
+    # Evaluate only the selected model on the untouched test set.
+    test_metrics = {
+        best_name: evaluate_classifier(best_pipeline, X_test, y_test)
+    }
+
+    # Plot the ROC and PR curves for the best model on the test set.
+    roc_path, pr_path = _plot_curves(
+        {best_name: best_pipeline},
+        X_test,
+        y_test,
+        out,
+    )
     explainability = _compute_global_explainability(best_name, best_pipeline, X_train, X_val, out)
 
     # Persist artifacts

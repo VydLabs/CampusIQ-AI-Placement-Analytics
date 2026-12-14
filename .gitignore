@@ -28,3 +28,10 @@ reports/generated/*
 *.db
 *.sqlite
 *.log
+
+# CampusIQ deployment artifacts (keep these in Git)
+!models/placement_model.joblib
+!models/preprocessor.joblib
+!models/roc_curve.png
+!models/pr_curve.png
+!models/shap_summary.png

@@ -1,15 +1,15 @@
 {
-  "trained_at_utc": "2026-12-11T19:16:53.872554+00:00",
+  "trained_at_utc": "2026-12-14T06:52:29.613395+00:00",
   "selected_model": "LogisticRegression",
   "dataset_id": "surya5678/Campus_Recruitment_CSV",
   "split_sizes": {
-    "train": 7225,
-    "validation": 1275,
-    "test": 1500
+    "train": 7171,
+    "validation": 1258,
+    "test": 1483
   },
   "training_class_balance": {
-    "not_placed": 4193,
-    "placed": 3032
+    "not_placed": 4187,
+    "placed": 2984
   },
   "imbalance_handling": "Training-only balanced class weights / scale_pos_weight",
   "model_version": "1.0.0"

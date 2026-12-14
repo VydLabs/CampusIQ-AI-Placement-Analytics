@@ -54,6 +54,9 @@ class StudentUpdate(BaseModel):
     is_eligible: bool | None = None
     bio: str | None = None
 
+class StudentAccountLinkRequest(BaseModel):
+    user_id: int = Field(gt=0)
+
 
 class StudentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)

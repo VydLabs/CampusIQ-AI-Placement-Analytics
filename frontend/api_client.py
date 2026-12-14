@@ -1,4 +1,4 @@
-"""HTTP client communicating strictly with CampusIQ FastAPI backend."""
+﻿"""HTTP client communicating strictly with CampusIQ FastAPI backend."""
 
 from __future__ import annotations
 

@@ -7,7 +7,14 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from backend.auth.dependencies import get_current_user, require_roles
-from backend.schemas.auth import LoginRequest, RoleUpdateRequest, TokenResponse, UserRead, UserRegisterRequest
+from backend.schemas.auth import (
+    LoginRequest,
+    PublicRegisterRequest,
+    RoleUpdateRequest,
+    TokenResponse,
+    UserRead,
+    UserRegisterRequest,
+)
 from backend.services.auth_service import (
     authenticate_user,
     list_users,
@@ -24,6 +31,23 @@ router = APIRouter(prefix="/api/v1/auth", tags=["Authentication"])
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
     return authenticate_user(db, email=payload.email, password=payload.password)
+
+
+@router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+def public_register(
+    payload: PublicRegisterRequest,
+    db: Session = Depends(get_db),
+) -> UserRead:
+    """Register a new public account with the Student role."""
+    student_payload = UserRegisterRequest(
+        email=payload.email,
+        full_name=payload.full_name,
+        password=payload.password,
+        role_name=RoleName.STUDENT,
+        is_demo=False,
+    )
+    return register_user(db, student_payload)
+
 
 
 @router.post("/token", response_model=TokenResponse)
