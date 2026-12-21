@@ -7,28 +7,39 @@
 [![Streamlit](https://img.shields.io/badge/Streamlit-20--Page%20App-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![MySQL](https://img.shields.io/badge/MySQL-19%20Tables%20%2B%20Alembic-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent%20AI-1C3C3C)](https://langchain-ai.github.io/langgraph/)
-[![Tests](https://img.shields.io/badge/Pytest-19%20Passed-2EA44F)](tests/)
+[![Tests](https://img.shields.io/badge/Pytest-Institutional-2EA44F)](tests/)
 
 **CampusIQ** unifies institutional placement operations, live MySQL analytics, ML placement prediction (`scikit-learn` + `XGBoost` + `SHAP`), local FAISS semantic/hybrid student search (`all-MiniLM-L6-v2`), PDF/DOCX Retrieval-Augmented Generation (RAG), and a **LangGraph Supervisor + 5 Specialist Agents** workflow powered by **Ollama (`qwen2.5:3b`)** or **Hugging Face (`Qwen/Qwen3-4B-Instruct-2507`)**.
 
 ---
 
-## Public Demo
+## Public placement studio
 
-**Public ML demo deployment:** being prepared.
+[**Open CampusIQ on Streamlit**](https://campusiq-ai-placement-analytics-t8zz8juvbbgnd2rkehdggg.streamlit.app/)
 
-The standalone Streamlit demo is in [public_demo/app.py](public_demo/app.py), with its lightweight dependencies in [public_demo/requirements.txt](public_demo/requirements.txt). It demonstrates placement classification using the committed trained model and displays held-out test metrics. It does not expose the institutional database, student records, authenticated API, search engine, or agentic assistant.
+No sign-in or API key is needed. Start with **Overview** and filter the cohort. In **Search**, try `CGPA >= 8 with 2 internships`, or search interview guides and your own session notes. **Scenario lab** compares hypothetical inputs one at a time. In **Ask CampusIQ**, try “Compare placement rates by training”, “Explain my profile” or “What is a SQL join?”. **Methods** shows held-out results.
 
-To publish it on [Streamlit Community Cloud](https://share.streamlit.io/), create a new app from this repository:
-- Repository: `VydLabs/CampusIQ-AI-Placement-Analytics`
-- Branch: `main`
-- Main file path: `public_demo/app.py`
+The public path uses Streamlit, HTTPX in-process HTTP transport and a separate read-only FastAPI service. A LangGraph supervisor coordinates cohort analysis, profile comparisons, search and response writing. Search combines structured conditions and word/character TF-IDF ranking over the preparation guide and pasted notes. It does not crawl the web. Only recognized filters affect calculations. The public service does not expose the institutional MySQL database, JWT routes or private student profiles.
 
-The hosted URL will be added here after deployment and a public-access check. Until then, the demo is not yet live.
+### Running the public version
 
-> **Prediction disclaimer:** outputs are estimates based on a historical public recruitment dataset, not guarantees of an individual's placement outcome. Do not enter personal identifiers or confidential student data.
+Use Linux x86-64 with Python 3.12 and a separate environment. From the repository root run
 
----
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r public_demo/requirements.txt pytest
+python -m pytest -q public_demo/test_public.py
+streamlit run public_demo/app.py
+```
+
+For other platforms use a compatible llama-cpp-python build instead of the Linux wheel. The first open-ended question downloads the [Qwen2.5 0.5B Instruct model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) (Q4_K_M, about 469 MiB, Apache 2.0) to temporary storage and checks the SHA-256. CPU inference is serialized. Model errors show a retrieval-only state. Generated answers may be wrong. Use the calculated figures for data questions. Session history keeps eight exchanges and uses the last exchange as context. Avoid entering personal or confidential information.
+
+The [CC0 Campus Recruitment CSV](https://huggingface.co/datasets/surya5678/Campus_Recruitment_CSV/tree/ac94e87c75224424d5410e497302bb4fae335f00/raw_datasets) is included unchanged under public_demo/snapshot. The app checks all three hashes, uses ml/ingest.py, and removes 16 conflicting rows and 72 duplicates. Of 9,912 retained records, 4,119 are placed (41.56%). No company, date, branch or salary is available. Class-weighted model scores are for exploring patterns only and must never be used to screen applicants.
+
+## Institutional application
+
+The remaining architecture and setup refer to the separate, authenticated local platform.
 
 ## System Architecture
 
@@ -59,7 +70,7 @@ flowchart LR
 | **Interactive 20-Page UI (`frontend/`)** | Login, Dashboard, Student Profiles, Academics, Skills & Certifications, Internships & Projects, Companies, Drives, Applications, Interviews, Offers, Hybrid Search, Analytics, ML Prediction, AI Assistant, Agent History, Knowledge Base, Reports (CSV/PDF), and Admin Settings. |
 | **Placement Analytics (`backend/services/`)** | Real SQL-backed KPIs (total, eligible, placed, unplaced, placement %, average/median/highest CTC LPA), branch & year trends, company stats, and honest empty states (synthetic demo rows are explicitly tagged `[DEMO]` / `is_demo=True`). |
 | **Hybrid Student Search (`search_engine/`)** | Enforces exact SQL filters (`branch`, `min_cgpa`, `skills`, `graduation_year`, `has_internship`, `placement_status`, `company`, `job_role`) first, then ranks eligible profiles via local `sentence-transformers/all-MiniLM-L6-v2` + FAISS cosine similarity (student PII never leaves localhost). |
-| **ML Prediction & XAI (`ml/`)** | Trained on [`surya5678/Campus_Recruitment_CSV`](https://huggingface.co/datasets/surya5678/Campus_Recruitment_CSV) (`7,225 / 1,275 / 1,500` preserved splits; kept separate from MySQL records), comparing Logistic Regression, Random Forest, and XGBoost with SHAP attribution and non-guarantee disclaimers. |
+| **ML Prediction & XAI (`ml/`)** | Trained on [`surya5678/Campus_Recruitment_CSV`](https://huggingface.co/datasets/surya5678/Campus_Recruitment_CSV) (`7,171 / 1,258 / 1,483` after cleaning; kept separate from MySQL records), comparing Logistic Regression, Random Forest, and XGBoost with SHAP attribution and non-guarantee disclaimers. |
 | **LLM & Document RAG (`llm/`)** | Shared service supporting local **Ollama (`qwen2.5:3b` / `llama3.2`)** and **Hugging Face `InferenceClient` (`Qwen/Qwen3-4B-Instruct-2507`)**. Extracts PDF/DOCX documents with page/section citations and refuses unsupported answers. |
 | **LangGraph Agents (`agents/`)** | Compiled `StateGraph` (`supervisor` → `student_search`, `placement_analytics`, `ml_prediction`, `knowledge_retrieval`, `report_generation` → `final_response`) with `MemorySaver`, per-user thread isolation, validated read-only tools, and full execution trace logs. |
 
@@ -67,13 +78,13 @@ flowchart LR
 
 ## Machine Learning Evaluation & Visual Analysis
 
-Evaluated on the untouched test split (`1,500` records) of [`surya5678/Campus_Recruitment_CSV`](https://huggingface.co/datasets/surya5678/Campus_Recruitment_CSV) ([metrics.json](models/metrics.json)):
+Evaluated on the cleaned held-out test split (`1,483` records) of [`surya5678/Campus_Recruitment_CSV`](https://huggingface.co/datasets/surya5678/Campus_Recruitment_CSV) ([metrics.json](models/metrics.json)):
 
 | Model | Test Accuracy | Test Precision | Test Recall | Test F1 | Test ROC-AUC |
 |---|---:|---:|---:|---:|---:|
-| **Logistic Regression (Selected)** | **0.7840** | 0.7167 | **0.8032** | **0.7575** | **0.8683** |
-| Random Forest | 0.7807 | 0.7284 | 0.7619 | 0.7448 | 0.8615 |
-| XGBoost | 0.7760 | **0.7290** | 0.7429 | 0.7358 | 0.8620 |
+| **Logistic Regression (Selected)** | **0.7829** | **0.7110** | **0.8013** | **0.7534** | **0.8658** |
+
+Only the selected model was evaluated on the held-out test set. Model selection used the validation split.
 
 | CGPA vs. Placement | Feature Correlations | Training Class Distribution |
 |---|---|---|
@@ -138,7 +149,7 @@ streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 8501
 ```powershell
 pytest -v
 ```
-All **19 tests** across database migrations, CRUD & RBAC, placement analytics, ML pipeline, hybrid search, LLM/Ollama/RAG citations, LangGraph multi-agent workflows, reports, and E2E journeys pass.
+The institutional test suite covers database migrations, CRUD & RBAC, placement analytics, ML pipeline, hybrid search, LLM/Ollama/RAG citations, LangGraph multi-agent workflows, reports, and E2E journeys.
 
 ---
 
