@@ -45,12 +45,20 @@ st.markdown(
 </style>""",
     unsafe_allow_html=True,
 )
+
+
+def open_assistant(prompt):
+    st.session_state.workspace = "Ask CampusIQ"
+    st.session_state.queued = prompt
+
+
 with st.sidebar:
     st.markdown('<div class="iq">Campus<span>IQ</span></div>', unsafe_allow_html=True)
     page = st.radio(
         "Workspace",
         ["Overview", "Search", "Scenario lab", "Ask CampusIQ", "Methods"],
         label_visibility="collapsed",
+        key="workspace",
     )
     st.divider()
     st.subheader("Cohort filters")
@@ -118,7 +126,7 @@ def output(item):
     st.caption(" → ".join(item["trace"]))
     if item["facts"]:
         st.info(item["facts"].replace("\n", "  \n"))
-    st.text(item["answer"])
+    st.text(item["answer"].replace("**", "").replace("`", ""))
     if item["docs"]:
         st.caption("Retrieved passages")
         documents(item["docs"])
@@ -143,8 +151,16 @@ if page == "Overview":
         [f"{n:,}", f"{k:,}", f"{pct:.2f}%", f"{data['cgpa']:.2f}"],
     ):
         col.metric(label, v)
+    gap = round(pct, 2) - data["overall"]
     st.caption(
-        f"All cleaned records · {data['overall']:.2f}% placed   |   Current selection {pct-data['overall']:+.2f} percentage points vs overall"
+        "Showing all cleaned profiles"
+        if n == 9912
+        else f"All profiles · {data['overall']:.2f}% placed   |   Selection {gap:+.2f} percentage points vs overall"
+    )
+    st.button(
+        "Ask about this group",
+        on_click=open_assistant,
+        args=("Compare placement rates by training",),
     )
     with st.container(border=True):
         a, b = st.columns([2, 1])
@@ -212,6 +228,14 @@ elif page == "Search":
     )
     if query.strip():
         found = call("/search", dict(question=query, filters=filters, notes=extra))
+        st.button(
+            "Ask CampusIQ about this search",
+            on_click=open_assistant,
+            args=(
+                ("What is the placement rate for " if found["filters"] else "Explain ")
+                + query,
+            ),
+        )
         if found["filters"]:
             st.write("Recognised filters · " + ", ".join(found["filters"]))
             st.caption(f"{found['n']:,} matches in your cohort · showing up to 100")
@@ -273,6 +297,13 @@ elif page == "Scenario lab":
     if "profile" in st.session_state:
         p = call("/scenario", st.session_state.profile)
         st.subheader("Last submitted profile")
+        st.button(
+            "Discuss this scenario",
+            on_click=open_assistant,
+            args=(
+                "Explain my scenario and suggest a skill to practice without making promises.",
+            ),
+        )
         a, b, c = st.columns(3)
         a.metric("Model score", str(p["score"]) + "%")
         b.metric("Similar records", p["similar"])
@@ -318,7 +349,7 @@ elif page == "Ask CampusIQ":
             st.text(m["q"])
         with st.chat_message("assistant"):
             output(m["result"])
-    question = None
+    question = st.session_state.pop("queued", None)
     for col, prompt in zip(
         st.columns(3),
         [
@@ -347,6 +378,11 @@ elif page == "Ask CampusIQ":
                         notes=extra,
                         profile=st.session_state.get("profile"),
                     ),
+                )
+            if reply["facts"]:
+                scope_label = f"CGPA {low:g}–{high:g} · internships ≥ {filters['internships']} · projects ≥ {filters['projects']} · training {filters['training']} · split {filters['split']}"
+                reply["facts"] = reply["facts"].replace(
+                    "Active filters", scope_label, 1
                 )
             output(reply)
         chat.append({"q": question, "result": reply})
